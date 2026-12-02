@@ -96,7 +96,7 @@ body.on-light .bar{color:var(--ink)}
 
 /* 2 numbers */
 .nums{flex-direction:column;justify-content:center;padding:7rem var(--pad) 4.5rem;background:radial-gradient(110% 80% at 80% 10%,#232220 0%,var(--ink) 62%)}
-.nums-grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.nums-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
 .num{padding:2rem 1.6rem 0 0;margin-right:1.6rem;border-right:1px solid var(--line)}
 .num:last-child{border-right:0;margin-right:0}
 .num b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(3.4rem,6.2vw,6.4rem);line-height:.95;letter-spacing:-.02em}
@@ -285,8 +285,6 @@ body.on-light .bar{color:var(--ink)}
 /* responsive */
 @media (max-width:1100px){
   .bar nav a:not(.cta-pill){display:none}
-  .nums-grid{grid-template-columns:1fr 1fr;row-gap:2rem}
-  .num:nth-child(2){border-right:0;margin-right:0}
   .svc-grid,.feat-grid{grid-template-columns:1fr 1fr}
   .flow{grid-template-columns:1fr 1fr}
 }
@@ -372,7 +370,6 @@ body.on-light .bar{color:var(--ink)}
     <div class="num r d1"><b><span class="cu" data-to="190">0</span><small>k</small></b><div class="k">Attendees in 2026</div><p>Nearly double the crowd of 2023, when Festa dipped below 100,000.</p></div>
     <div class="num r d2"><b><span class="cu" data-to="2.1" data-dec="1">0</span><small>M</small></b><div class="k">Facebook reach</div><p>About 30 times the 2023 campaign, before a single gelato was sold.</p></div>
     <div class="num r d3"><b><span class="cu" data-to="175">0</span></b><div class="k">Stallholders</div><p>Up from around 150 in 2023, with many sold out by early afternoon.</p></div>
-    <div class="num r d4"><b><span class="cu" data-to="440">0</span><small>+</small></b><div class="k">Team hours</div><p>Put in by the 2026 team. Zero security breaches on the day.</p></div>
   </div>
 </section>
 
