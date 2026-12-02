@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Leichhardt Collective — Event Management</title>
+<meta name="description" content="The team behind the Norton Street Italian Festa. Permits, roads, traffic, power, safety, stallholders, marketing and a purpose-built booking platform — we run it all.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preload" href="fonts/is-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Instrument Serif";src:url(fonts/is-regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(fonts/is-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Jost";src:url(fonts/jost.woff2) format("woff2");font-weight:300 700;font-style:normal;font-display:swap}
+:root{
+  --ink:#0d0d0d;--ink-2:#161616;--char:#2D2D2D;--line:rgba(244,242,237,.13);
+  --beige:#D1CBB8;--beige-2:#e4dfd1;--paper:#f3f0e8;
+  --text:#f4f2ed;--muted:#a9a69d;--muted-dark:#5d5a53;
+  --serif:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  --sans:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --pad:clamp(1.25rem,4.2vw,4.75rem);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--ink);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+.deck{height:100vh;height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth}
+.slide{position:relative;min-height:100vh;min-height:100dvh;scroll-snap-align:start;overflow:hidden;display:flex}
+@media (max-height:820px),(max-width:900px){.deck{scroll-snap-type:y proximity}}
+.eyebrow{font-size:.74rem;letter-spacing:.26em;text-transform:uppercase;font-weight:500;color:var(--beige);display:inline-flex;align-items:center;gap:.8rem}
+.eyebrow::before{content:"";width:28px;height:1px;background:currentColor;opacity:.8}
+.light .eyebrow{color:var(--muted-dark)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.012em;line-height:.98}
+h1{font-size:clamp(3.2rem,min(8vw,13vh),8.6rem)}
+h2{font-size:clamp(2.6rem,min(5.6vw,9vh),5.6rem)}
+h3{font-size:clamp(1.45rem,1.9vw,1.9rem);line-height:1.05}
+em{font-style:italic}
+p{line-height:1.65;font-weight:400}
+.lead{font-size:clamp(1rem,1.22vw,1.2rem);color:var(--muted);max-width:38rem;font-weight:300}
+.light{background:var(--paper);color:var(--ink)}
+.light .lead,.light p{color:#4d4a44}
+.sand{background:var(--beige);color:var(--ink)}
+.sand .lead,.sand p{color:#3c3a35}
+.sand .eyebrow{color:#3c3a35}
+.head{display:grid;grid-template-columns:1.1fr .9fr;gap:3rem;align-items:end;margin-bottom:clamp(2rem,5vh,3.6rem)}
+.head h2{margin-top:1.1rem}
+
+/* bar */
+.bar{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:1rem var(--pad);pointer-events:none;transition:color .4s}
+.bar>*{pointer-events:auto}
+.bar .logo{height:50px;width:auto}
+.bar .logo.logo-dark{display:none}
+body.on-light .bar .logo.logo-light{display:none}
+body.on-light .bar .logo.logo-dark{display:block}
+body.on-light .bar{color:var(--ink)}
+.bar nav{display:flex;gap:1.7rem;align-items:center;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;font-weight:500}
+.bar nav a{text-decoration:none;opacity:.62;transition:opacity .2s;position:relative}
+.bar nav a:hover,.bar nav a.active{opacity:1}
+.bar nav a.active::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:1px;background:currentColor}
+.bar .cta-pill{border:1px solid currentColor;border-radius:999px;padding:.55rem 1rem;opacity:1!important}
+.bar .cta-pill::after{display:none}
+.progress{position:fixed;left:0;top:0;height:2px;background:var(--beige);z-index:31;width:0;transition:width .35s ease}
+.counter{position:fixed;right:var(--pad);bottom:1.2rem;z-index:30;background:rgba(13,13,13,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:.35rem;border-radius:999px;color:#d9d6cf;font-size:.7rem;letter-spacing:.2em;font-weight:500;display:flex;gap:.9rem;align-items:center;border:1px solid rgba(255,255,255,.08)}
+.counter button{background:none;border:1px solid rgba(255,255,255,.35);color:inherit;width:34px;height:34px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.counter button svg{width:15px;height:15px}
+.counter button:hover{border-color:var(--beige);color:var(--beige)}
+
+/* reveal */
+.r{opacity:0;transform:translateY(22px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.in .r{opacity:1;transform:none}
+.in .d1{transition-delay:.12s}.in .d2{transition-delay:.24s}.in .d3{transition-delay:.36s}.in .d4{transition-delay:.48s}.in .d5{transition-delay:.6s}.in .d6{transition-delay:.72s}
+.zoom img{transform:scale(1.08);transition:transform 2.4s var(--ease)}
+.in.zoom img,.in .zoom img{transform:scale(1)}
+
+/* icons */
+.ico{width:1.25rem;height:1.25rem;flex:none}
+.ico-wrap{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ico-wrap .ico{width:22px;height:22px;stroke-width:1.6}
+
+/* 1 cover */
+.cover{align-items:flex-end}
+.cover .bg,.full .bg,.cta .bg{position:absolute;inset:0}
+.cover .bg img,.full .bg img{width:100%;height:100%;object-fit:cover}
+.cover .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,13,13,.78) 0%,rgba(13,13,13,.35) 45%,rgba(13,13,13,0) 70%),linear-gradient(180deg,rgba(13,13,13,.6) 0%,rgba(13,13,13,.15) 28%,rgba(13,13,13,.5) 60%,rgba(13,13,13,.97) 100%)}
+@media (max-width:900px){.cover .bg::after{background:linear-gradient(180deg,rgba(13,13,13,.55) 0%,rgba(13,13,13,.35) 30%,rgba(13,13,13,.85) 55%,rgba(13,13,13,.98) 100%)}.scroll-cue{display:none!important}}
+.cover .copy{position:relative;z-index:2;padding:var(--pad);padding-bottom:clamp(4.5rem,10vh,6.5rem);width:100%}
+.cover h1{margin:1.3rem 0 1.4rem;max-width:12ch}
+.cover .row{display:flex;justify-content:space-between;align-items:flex-end;gap:3rem;flex-wrap:wrap}
+.cover .meta{display:flex;gap:clamp(1.5rem,3.5vw,3.5rem);padding-top:1.3rem;border-top:1px solid var(--line)}
+.cover .meta div{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.cover .meta b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(2rem,3vw,2.8rem);letter-spacing:0;text-transform:none;color:var(--text);line-height:1;margin-bottom:.35rem}
+.scroll-cue{position:absolute;left:50%;bottom:1.4rem;z-index:3;transform:translateX(-50%);font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:.6rem}
+.scroll-cue i{width:1px;height:38px;background:linear-gradient(var(--beige),transparent);animation:cue 2.2s var(--ease) infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* 2 numbers */
+.nums{flex-direction:column;justify-content:center;padding:7rem var(--pad) 4.5rem;background:radial-gradient(110% 80% at 80% 10%,#232220 0%,var(--ink) 62%)}
+.nums-grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.num{padding:2rem 1.6rem 0 0;margin-right:1.6rem;border-right:1px solid var(--line)}
+.num:last-child{border-right:0;margin-right:0}
+.num b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(3.4rem,6.2vw,6.4rem);line-height:.95;letter-spacing:-.02em}
+.num b small{font-size:.45em;margin-left:.08em;color:var(--muted)}
+.num .k{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--beige);margin:1.1rem 0 .7rem;font-weight:500}
+.num p{font-size:.95rem;color:var(--muted);font-weight:300;max-width:17rem}
+
+/* 3 story */
+.story{flex-direction:column;justify-content:center;padding:6.5rem var(--pad) 3rem}
+.story .head{margin-bottom:clamp(1.4rem,3.5vh,2.6rem)}
+.story-body{display:grid;grid-template-columns:.95fr 1.05fr;gap:clamp(2rem,5vw,5rem);align-items:start}
+.story-text p{font-size:clamp(1rem,1.15vw,1.12rem);margin-bottom:1.1rem;max-width:36rem}
+.story-text .big{font-family:var(--serif);font-size:clamp(1.6rem,2.3vw,2.3rem);line-height:1.18;color:var(--ink)!important;margin-bottom:1.6rem}
+.timeline{position:relative;padding-left:2.2rem}
+.timeline::before{content:"";position:absolute;left:6px;top:.5rem;bottom:.5rem;width:1px;background:rgba(13,13,13,.2)}
+.tl{position:relative;padding:0 0 clamp(.7rem,1.6vh,1.3rem)}
+.tl::before{content:"";position:absolute;left:-2.2rem;top:.38rem;width:13px;height:13px;border-radius:50%;background:var(--paper);border:1px solid rgba(13,13,13,.45)}
+.tl.hot::before{background:var(--ink);border-color:var(--ink);box-shadow:0 0 0 6px rgba(209,203,184,.7)}
+.tl .when{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted-dark);font-weight:500}
+.tl h3{font-size:clamp(1.3rem,1.7vw,1.7rem);margin:.3rem 0 .3rem}
+.tl p{font-size:.9rem;max-width:30rem;line-height:1.5}
+
+/* 4 listened */
+.split{display:grid;grid-template-columns:42% 58%;width:100%}
+.split .photo{position:relative;overflow:hidden}
+.split .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.split .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,13,13,0) 55%,var(--ink) 100%)}
+.split .photo .cap{position:absolute;left:var(--pad);bottom:2rem;z-index:2;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:#e9e6df}
+.split .body{padding:7rem var(--pad) 4rem clamp(1.5rem,3vw,3rem);display:flex;flex-direction:column;justify-content:center}
+.fixes{margin-top:2.2rem;border-top:1px solid var(--line)}
+.fix{display:grid;grid-template-columns:2.2rem 1fr 1.6rem 1.25fr;gap:1rem;align-items:baseline;padding:1.05rem 0;border-bottom:1px solid var(--line)}
+.fix .n{font-family:var(--serif);font-style:italic;color:var(--beige);font-size:1.1rem}
+.fix .prob{color:var(--muted);font-size:.98rem;font-weight:300}
+.fix .arr{color:var(--beige);align-self:center}
+.fix .arr svg{width:16px;height:16px}
+.fix .sol{font-size:1.02rem;font-weight:500}
+.fix .sol span{display:block;font-weight:300;color:var(--muted);font-size:.88rem;margin-top:.2rem}
+
+/* 5 festa's back */
+.full{align-items:center;justify-content:center;text-align:center}
+.full .bg::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 50%,rgba(13,13,13,.55) 0%,rgba(13,13,13,.82) 100%)}
+.full .copy{position:relative;z-index:2;padding:7rem var(--pad) 4rem;max-width:72rem}
+.mega{font-family:var(--serif);font-size:clamp(5rem,min(15vw,26vh),15rem);line-height:.9;letter-spacing:-.03em;margin:1.2rem 0 1.6rem}
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:2.6rem;text-align:left}
+.q{background:rgba(13,13,13,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:1.4rem 1.5rem}
+.q p{font-family:var(--serif);font-size:clamp(1.25rem,1.6vw,1.55rem);line-height:1.2;color:var(--text)}
+.q .who{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--beige);margin-top:.9rem;font-weight:500}
+
+/* 6 parliament */
+.parl{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(2rem,5vw,5rem);align-items:center;padding:7rem var(--pad) 4rem;width:100%}
+.parl blockquote{font-family:var(--serif);font-size:clamp(1.9rem,3vw,3rem);line-height:1.1;margin:1.6rem 0 1.4rem;color:var(--ink)}
+.parl blockquote::before{content:"“";display:block;font-size:3em;line-height:.6;color:var(--beige);height:.45em}
+.parl .attrib{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted-dark);font-weight:500}
+.parl .second{margin-top:1.8rem;padding-top:1.4rem;border-top:1px solid rgba(13,13,13,.14);font-size:1.02rem;max-width:36rem}
+.parl .second b{color:var(--ink);font-weight:500}
+.cert{position:relative;justify-self:center;width:min(100%,380px)}
+.cert .frame{background:#fff;padding:14px;border-radius:6px;box-shadow:0 40px 80px -30px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.06);transform:rotate(1.8deg)}
+.cert .frame img{width:100%;height:auto;max-height:68vh;object-fit:cover;object-position:center 30%;border-radius:2px}
+.cert .seal{position:absolute;left:-28px;bottom:36px;background:var(--ink);color:var(--text);border-radius:999px;padding:.75rem 1.1rem;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;display:flex;gap:.6rem;align-items:center;box-shadow:0 20px 40px -15px rgba(0,0,0,.5)}
+.cert .seal svg{width:16px;height:16px;color:var(--beige)}
+
+/* 7 growth */
+.growth{flex-direction:column;justify-content:center;padding:7rem var(--pad) 4rem;background:var(--ink-2)}
+.growth-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(1.5rem,3vw,3rem)}
+.panel{border:1px solid var(--line);border-radius:22px;padding:clamp(1.3rem,2vw,2rem);background:rgba(255,255,255,.02)}
+.panel .t{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--beige);font-weight:500;margin-bottom:1.4rem;display:flex;justify-content:space-between}
+.panel .t span{color:var(--muted)}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(.8rem,2vw,1.8rem);align-items:end;height:clamp(180px,30vh,300px)}
+.bar-c{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
+.bar-c .v{font-family:var(--serif);font-size:clamp(1.6rem,2.4vw,2.4rem);line-height:1;margin-bottom:.6rem}
+.bar-c .col{width:100%;border-radius:10px 10px 2px 2px;background:linear-gradient(180deg,var(--beige),#8e8879);height:0;transition:height 1.6s var(--ease)}
+.bar-c.old .col{background:repeating-linear-gradient(135deg,#3a3a3a 0 6px,#2d2d2d 6px 12px)}
+.bar-c .y{font-size:.75rem;letter-spacing:.18em;color:var(--muted);margin-top:.7rem}
+.stall{display:flex;flex-direction:column;gap:1.2rem}
+.stall-row{display:grid;grid-template-columns:3.2rem 1fr 3rem;align-items:center;gap:.8rem}
+.stall-row .y{font-size:.75rem;letter-spacing:.16em;color:var(--muted)}
+.stall-row .track{height:10px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.stall-row .fill{height:100%;width:0;border-radius:99px;background:var(--beige);transition:width 1.4s var(--ease)}
+.stall-row.old .fill{background:#555}
+.stall-row b{font-family:var(--serif);font-weight:400;font-size:1.5rem;text-align:right}
+.pm{display:grid;grid-template-columns:auto 1fr;gap:1.2rem;align-items:center;margin-top:1.4rem;padding-top:1.4rem;border-top:1px solid var(--line)}
+.pm img{width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:center 30%;border:1px solid var(--line)}
+.pm h3{font-size:1.4rem}
+.pm p{font-size:.9rem;color:var(--muted);font-weight:300;margin-top:.3rem}
+.growth-foot{display:flex;gap:2rem;flex-wrap:wrap;margin-top:1.6rem;font-size:.8rem;letter-spacing:.06em;color:var(--muted)}
+.growth-foot span{display:inline-flex;gap:.5rem;align-items:center}
+.growth-foot svg{width:15px;height:15px;color:var(--beige)}
+
+/* 8 social */
+.social{flex-direction:column;justify-content:center;padding:6.5rem 0 3rem;background:radial-gradient(90% 80% at 15% 90%,#24231f 0%,var(--ink) 60%)}
+.social .head{padding:0 var(--pad)}
+.social-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding:0 var(--pad);margin-bottom:2.2rem}
+.ss{padding-right:2rem;border-left:1px solid var(--line);padding-left:1.4rem}
+.ss b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(2.8rem,4.6vw,4.6rem);line-height:1}
+.ss .k{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--beige);margin-top:.6rem;font-weight:500}
+.ss .from{font-size:.88rem;color:var(--muted);margin-top:.35rem;font-weight:300}
+.reels{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.reels-track{display:flex;gap:1rem;width:max-content;animation:marquee 48s linear infinite}
+.reels:hover .reels-track{animation-play-state:paused}
+.reel{width:clamp(130px,min(11vw,19vh),190px);aspect-ratio:9/16;border-radius:16px;overflow:hidden;position:relative;flex:none;border:1px solid rgba(255,255,255,.1)}
+.reel img{width:100%;height:100%;object-fit:cover}
+.reel::after{content:"";position:absolute;inset:auto 0 0 0;height:40%;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* 9 what we do */
+.wwd{flex-direction:column;justify-content:center;padding:7rem var(--pad) 3.5rem}
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(13,13,13,.12);border:1px solid rgba(13,13,13,.12);border-radius:22px;overflow:hidden}
+.svc{background:var(--paper);padding:clamp(1.1rem,1.8vw,1.7rem);display:grid;grid-template-columns:auto 1fr;gap:1.1rem;align-items:start;transition:background .35s}
+.svc:hover{background:#fff}
+.svc .ico-wrap{background:var(--ink);color:var(--beige);transition:transform .35s var(--ease)}
+.svc:hover .ico-wrap{transform:rotate(-8deg) scale(1.06)}
+.svc h3{font-size:clamp(1.3rem,1.6vw,1.6rem);margin:.15rem 0 .4rem}
+.svc p{font-size:.9rem;line-height:1.5}
+.proof{margin-top:1.6rem;display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap}
+.proof .badges{display:flex;gap:.5rem;flex-wrap:wrap}
+.proof .badges span{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(13,13,13,.25);border-radius:999px;padding:.45rem .85rem;color:#3c3a35}
+.proof .line{font-family:var(--serif);font-size:clamp(1.3rem,1.8vw,1.8rem)}
+
+/* 10 platform */
+.plat{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(2rem,5vw,5.5rem);align-items:center;padding:6rem var(--pad) 3.5rem;width:100%;background:radial-gradient(70% 90% at 20% 50%,#2a2924 0%,var(--ink) 65%)}
+.phone{justify-self:center;position:relative;width:min(300px,70vw)}
+.phone .shell{border-radius:44px;padding:11px;background:linear-gradient(145deg,#3a3a3a,#111);box-shadow:0 60px 120px -40px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.1)}
+.phone .screen{border-radius:34px;overflow:hidden;aspect-ratio:9/19;background:#fff}
+.phone .screen img{width:100%;height:100%;object-fit:cover;object-position:top}
+.phone .glow{position:absolute;inset:10% -20%;background:radial-gradient(closest-side,rgba(209,203,184,.28),transparent);z-index:-1;filter:blur(20px)}
+.phone .tag{position:absolute;right:-30px;top:18%;background:var(--beige);color:var(--ink);border-radius:999px;padding:.6rem 1rem;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600;box-shadow:0 20px 40px -15px rgba(0,0,0,.6)}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin-top:2rem}
+.step{border:1px solid var(--line);border-radius:18px;padding:1.1rem 1.2rem;background:rgba(255,255,255,.025);position:relative}
+.step .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem}
+.step .ico-wrap{width:42px;height:42px;background:rgba(209,203,184,.12);color:var(--beige)}
+.step .ico-wrap .ico{width:19px;height:19px}
+.step .n{font-family:var(--serif);font-style:italic;color:var(--muted);font-size:1.05rem}
+.step h3{font-size:1.35rem}
+.step p{font-size:.85rem;color:var(--muted);font-weight:300;margin-top:.3rem;line-height:1.5}
+.once{margin-top:1.4rem;display:flex;align-items:center;gap:1rem;font-size:.95rem;color:var(--muted);font-weight:300}
+.once b{color:var(--text);font-weight:500}
+.once .chips{display:flex;gap:.4rem;flex-wrap:wrap}
+.once .chips span{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line);border-radius:99px;padding:.35rem .7rem;color:#d9d6cf}
+
+/* 11 for you */
+.foryou{flex-direction:column;justify-content:center;padding:7rem var(--pad) 3.5rem}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.feat{background:rgba(255,255,255,.42);border:1px solid rgba(13,13,13,.1);border-radius:22px;padding:clamp(1.2rem,1.8vw,1.7rem);transition:transform .4s var(--ease),background .4s}
+.feat:hover{transform:translateY(-4px);background:rgba(255,255,255,.7)}
+.feat .ico-wrap{background:var(--ink);color:var(--beige);margin-bottom:1.1rem}
+.feat h3{margin-bottom:.45rem}
+.feat p{font-size:.92rem;line-height:1.5}
+.adapt{margin-top:1.4rem;display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;background:var(--ink);color:var(--text);border-radius:999px;padding:.7rem .7rem .7rem 1.6rem}
+.adapt .l{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--beige);font-weight:500}
+.adapt .chips{display:flex;gap:.45rem;flex-wrap:wrap;flex:1}
+.adapt .chips span{font-size:.82rem;border:1px solid var(--line);border-radius:99px;padding:.4rem .85rem}
+
+/* 12 team */
+.team{flex-direction:column;justify-content:center;padding:7rem var(--pad) 3.5rem;background:var(--ink-2)}
+.people{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1rem,2vw,1.8rem)}
+.person{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:4/5;max-height:58vh;background:#222}
+.person img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05);transition:filter .6s,transform 1.2s var(--ease)}
+.person:hover img{filter:grayscale(0);transform:scale(1.04)}
+.person::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(13,13,13,.92) 100%)}
+.person .info{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:1.4rem 1.5rem}
+.person .role{font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--beige);font-weight:500}
+.person h3{font-size:clamp(1.8rem,2.4vw,2.4rem);margin:.35rem 0 .5rem}
+.person p{font-size:.88rem;color:#cfccc4;font-weight:300;line-height:1.5}
+
+/* 13 cta */
+.cta{align-items:center}
+.cta .bg img{width:100%;height:100%;object-fit:cover}
+.cta .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,13,13,.95) 0%,rgba(13,13,13,.78) 50%,rgba(13,13,13,.45) 100%)}
+.cta .copy{position:relative;z-index:2;padding:7rem var(--pad) 4rem;width:100%;display:grid;grid-template-columns:1.2fr .8fr;gap:3rem;align-items:end}
+.cta h2{font-size:clamp(3rem,min(6.6vw,11vh),6.8rem);margin:1.2rem 0 1.4rem}
+.actions{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:2rem}
+.btn{display:inline-flex;align-items:center;gap:.7rem;text-decoration:none;border-radius:999px;padding:1rem 1.5rem;font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;font-weight:500;transition:transform .3s var(--ease),background .3s}
+.btn svg{width:16px;height:16px}
+.btn.primary{background:var(--beige);color:var(--ink)}
+.btn.primary:hover{background:#fff;transform:translateY(-2px)}
+.btn.ghost{border:1px solid rgba(255,255,255,.35);color:var(--text)}
+.btn.ghost:hover{border-color:var(--beige);transform:translateY(-2px)}
+.steps{display:flex;flex-direction:column;gap:.8rem}
+.cstep{display:grid;grid-template-columns:3rem 1fr;gap:1rem;align-items:start;background:rgba(13,13,13,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:1.1rem 1.3rem}
+.cstep .n{font-family:var(--serif);font-size:2.2rem;line-height:1;color:var(--beige)}
+.cstep h3{font-size:1.4rem}
+.cstep p{font-size:.88rem;color:#cfccc4;font-weight:300;margin-top:.2rem;line-height:1.5}
+.sign{margin-top:2.4rem;display:flex;align-items:center;gap:1.4rem;color:var(--muted);font-size:.8rem;letter-spacing:.1em}
+.sign img{height:44px;width:auto}
+
+/* responsive */
+@media (max-width:1100px){
+  .bar nav a:not(.cta-pill){display:none}
+  .nums-grid{grid-template-columns:1fr 1fr;row-gap:2rem}
+  .num:nth-child(2){border-right:0;margin-right:0}
+  .svc-grid,.feat-grid{grid-template-columns:1fr 1fr}
+  .flow{grid-template-columns:1fr 1fr}
+}
+@media (max-width:900px){
+  .head,.story-body,.parl,.growth-grid,.plat,.cta .copy{grid-template-columns:1fr;gap:1.6rem}
+  .split{grid-template-columns:1fr}
+  .split .photo{height:42vh}
+  .split .photo::after{background:linear-gradient(180deg,rgba(13,13,13,0) 50%,var(--ink) 100%)}
+  .split .body{padding:2rem var(--pad) 4rem}
+  .quotes{grid-template-columns:1fr}
+  .people{grid-template-columns:1fr}
+  .person{aspect-ratio:4/3.4;max-height:none}
+  .social-stats{grid-template-columns:1fr;gap:1.4rem}
+  .phone .tag{right:-6px}
+  .cert .seal{left:-6px}
+  .cover .meta{flex-wrap:wrap}
+  .slide{min-height:auto}
+  .cover{min-height:100svh}
+  .full .copy{padding-top:6rem}
+  .counter{display:none}
+}
+@media (max-width:620px){
+  .nums-grid{grid-template-columns:1fr}
+  .num{border-right:0;margin-right:0;border-bottom:1px solid var(--line);padding-bottom:1.6rem}
+  .svc-grid,.feat-grid,.flow{grid-template-columns:1fr}
+  .fix{grid-template-columns:1.6rem 1fr;row-gap:.3rem}
+  .fix .arr{display:none}
+  .fix .sol{grid-column:2}
+  .adapt{border-radius:22px;padding:1.1rem 1.2rem}
+  .bar .logo{height:38px}
+  .cover .meta b{font-size:1.8rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .r,.zoom img{opacity:1;transform:none;transition:none}
+  .reels-track{animation:none}
+  .deck{scroll-behavior:auto}
+  .scroll-cue i{animation:none}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a href="#cover" aria-label="The Leichhardt Collective — back to start"><img class="logo logo-light" src="img/logo_white.png" alt="The Leichhardt Collective"><img class="logo logo-dark" src="img/logo_black.png" alt="The Leichhardt Collective"></a>
+  <nav>
+    <a href="#story" data-sec="story">Story</a>
+    <a href="#growth" data-sec="growth">Results</a>
+    <a href="#what-we-do" data-sec="what-we-do">What we do</a>
+    <a href="#platform" data-sec="platform">Platform</a>
+    <a href="#team" data-sec="team">Team</a>
+    <a href="#contact" class="cta-pill" data-sec="contact">Let's talk</a>
+  </nav>
+</header>
+<div class="progress" id="progress"></div>
+<div class="counter"><button id="prev" type="button" aria-label="Previous section"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /> </svg></button><span id="count">01 / 13</span><button id="next" type="button" aria-label="Next section"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /> </svg></button></div>
+
+<main class="deck" id="deck">
+
+<!-- 1 COVER -->
+<section class="slide cover zoom" id="cover">
+  <div class="bg"><img src="img/cover.jpg" alt="Crowds filling Norton Street at the 2026 Norton Street Italian Festa"></div>
+  <div class="copy">
+    <div class="eyebrow r">Event management · The Leichhardt Collective</div>
+    <h1 class="r d1">We bring Sydney's streets to <em>life.</em></h1>
+    <div class="row">
+      <p class="lead r d2" style="color:#d9d6cf">We're the team behind the Norton Street Italian Festa. Three years, three Festas and one of Sydney's biggest outdoor festivals, run end to end by locals who know how to get it done.</p>
+      <div class="meta r d3">
+        <div><b>190k</b>Attendees, 2026</div>
+        <div><b>175</b>Stallholders</div>
+        <div><b>3 for 3</b>Festas delivered</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue">Scroll<i></i></div>
+</section>
+
+<!-- 2 NUMBERS -->
+<section class="slide nums" id="numbers">
+  <div class="head">
+    <div><div class="eyebrow r">At a glance</div><h2 class="r d1">Three years. Every number <em>up.</em></h2></div>
+    <p class="lead r d2">When we took over in 2024, Festa was running out of steam. Here's what happened next.</p>
+  </div>
+  <div class="nums-grid">
+    <div class="num r d1"><b><span class="cu" data-to="190">0</span><small>k</small></b><div class="k">Attendees in 2026</div><p>Nearly double the crowd of 2023, when Festa dipped below 100,000.</p></div>
+    <div class="num r d2"><b><span class="cu" data-to="2.1" data-dec="1">0</span><small>M</small></b><div class="k">Facebook reach</div><p>About 30 times the 2023 campaign, before a single gelato was sold.</p></div>
+    <div class="num r d3"><b><span class="cu" data-to="175">0</span></b><div class="k">Stallholders</div><p>Up from around 150 in 2023, with many sold out by early afternoon.</p></div>
+    <div class="num r d4"><b><span class="cu" data-to="440">0</span><small>+</small></b><div class="k">Team hours</div><p>Put in by the 2026 team. Zero security breaches on the day.</p></div>
+  </div>
+</section>
+
+<!-- 3 STORY -->
+<section class="slide story light" id="story">
+  <div class="head">
+    <div><div class="eyebrow r">How it started</div><h2 class="r d1">The festival nobody wanted to <em>run.</em></h2></div>
+    <p class="lead r d2">Weeks into a brand-new business chamber, the people who'd run Festa for twelve years walked away.</p>
+  </div>
+  <div class="story-body">
+    <div class="story-text">
+      <p class="big r d1">In 2024 Nigel Ng founded The Leichhardt Collective to give Leichhardt's businesses a voice. A month later, Festa had no organiser.</p>
+      <p class="r d2">Impact Events, who'd run Festa since 2012, pulled out suddenly and declined a handover year. Cancelling a 38-year tradition wasn't an option, so Nigel stepped up.</p>
+      <p class="r d3">He'd built trade shows like the StereoNET Hi-Fi Show in Melbourne and events for Audio Connection and other dealers, but never a street festival for 100,000-plus people. He gathered the right team, made the right calls and pieced it together, permit by permit.</p>
+    </div>
+    <div class="timeline">
+      <div class="tl r d1"><div class="when">1986</div><h3>Festa begins</h3><p>Norton Street's Italian festival becomes one of the biggest street festivals in Australia.</p></div>
+      <div class="tl r d2"><div class="when">January 2024</div><h3>The Leichhardt Collective forms</h3><p>We take over from the Leichhardt Annandale Business Chamber.</p></div>
+      <div class="tl r d3"><div class="when">February 2024</div><h3>The organiser pulls out</h3><p>Eight months out, with no plan, no site map and no team.</p></div>
+      <div class="tl hot r d4"><div class="when">27 October 2024</div><h3>Festa's back</h3><p>About 180,000 people turn up to the 38th Festa. The media, stallholders and locals all say the same thing.</p></div>
+      <div class="tl r d5"><div class="when">2025 – 2026</div><h3>Bigger, every year</h3><p>190,000 attendees, record social reach and stallholders selling out by lunch.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 LISTENED -->
+<section class="slide" id="listened">
+  <div class="split">
+    <div class="photo zoom"><img src="img/crowd_sign.jpg" alt="Festa crowd on Norton Street"><span class="cap">Norton St, Leichhardt</span></div>
+    <div class="body">
+      <div class="eyebrow r">We listened first</div>
+      <h2 class="r d1" style="margin-top:1.1rem">Then we made the <em>right calls.</em></h2>
+      <p class="lead r d2" style="margin-top:1.2rem">Before we booked a single tent, we asked stallholders, residents and local venues what was broken.</p>
+      <div class="fixes">
+        <div class="fix r d1"><span class="n">01</span><span class="prob">Stallholders were barely breaking even</span><span class="arr"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></span><span class="sol">A dedicated social and PR agency<span>Drive the crowd before the day, not just on it.</span></span></div>
+        <div class="fix r d2"><span class="n">02</span><span class="prob">Residents felt shut out</span><span class="arr"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></span><span class="sol">45,000-home letterbox drop<span>Plus a Festa Lucky Draw to bring neighbours in.</span></span></div>
+        <div class="fix r d3"><span class="n">03</span><span class="prob">Key venues thought Festa was dying</span><span class="arr"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></span><span class="sol">Co-op funded spaces<span>Free space for a capped profit share, so everyone wins.</span></span></div>
+        <div class="fix r d4"><span class="n">04</span><span class="prob">AutoFesta felt unsafe</span><span class="arr"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></span><span class="sol">Redesigned layout and bump-in<span>And free pizza for the car clubs, from a Norton St pizzeria.</span></span></div>
+        <div class="fix r d5"><span class="n">05</span><span class="prob">No live music</span><span class="arr"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></span><span class="sol">Crowbar and Rockstar School of Music<span>Stages that kept people on the street for longer.</span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 FESTA'S BACK -->
+<section class="slide full zoom" id="back">
+  <div class="bg"><img src="img/crowd24.jpg" alt="Crowd at Festa 2024"></div>
+  <div class="copy">
+    <div class="eyebrow r">Year one · 2024</div>
+    <div class="mega r d1">Festa's <em>back.</em></div>
+    <p class="lead r d2" style="margin:0 auto;color:#d9d6cf">That's what everyone said. Channel 7, Channel 9 and SBS all covered it, and stallholders called it the best Festa yet.</p>
+    <div class="quotes">
+      <div class="q r d2"><p>Leichhardt was written off as a declining suburb. Festa set out to turn it around.</p><div class="who">The angle on Channel 9</div></div>
+      <div class="q r d3"><p>“The best Festa yet.”</p><div class="who">Stallholders, 2024</div></div>
+      <div class="q r d4"><p>“Leichhardt's back, baby.”</p><div class="who">Nigel Ng, President</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 PARLIAMENT -->
+<section class="slide light" id="parliament">
+  <div class="parl">
+    <div>
+      <div class="eyebrow r">Recognised in NSW Parliament · Year one</div>
+      <blockquote class="r d1">This iconic local event started in 1986 and is now one of the largest street festivals in <em>Australia.</em></blockquote>
+      <div class="attrib r d2">Kobi Shetty MP, Member for Balmain · Community Recognition Statement · 14 November 2024</div>
+      <p class="second r d3">“Congratulations to everyone who helped put this event together from <b>the Leichhardt Collective</b>, including their President <b>Nigel Ng</b>… I look forward to continuing to support this longstanding and important event.”</p>
+    </div>
+    <div class="cert r d2">
+      <div class="frame"><img src="img/cert.jpg" alt="NSW Parliament Community Recognition Statement certificate for the Norton Street Italian Festa"></div>
+      <div class="seal"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 18v-7" /> <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /> <path d="M14 18v-7" /> <path d="M18 18v-7" /> <path d="M3 22h18" /> <path d="M6 18v-7" /> </svg> NSW Legislative Assembly</div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 GROWTH -->
+<section class="slide growth" id="growth">
+  <div class="head">
+    <div><div class="eyebrow r">Three years on</div><h2 class="r d1">Now one of Sydney's <em>biggest.</em></h2></div>
+    <p class="lead r d2">Every year since we took over has been bigger: more people on the street, more stallholders and more money made by the people behind the stalls.</p>
+  </div>
+  <div class="growth-grid">
+    <div class="panel r d1">
+      <div class="t">Attendance <span>Festa day</span></div>
+      <div class="bars" id="bars">
+        <div class="bar-c old"><div class="v">&lt;100k</div><div class="col" data-h="50"></div><div class="y">2023</div></div>
+        <div class="bar-c"><div class="v">180k</div><div class="col" data-h="90"></div><div class="y">2024</div></div>
+        <div class="bar-c"><div class="v">190k</div><div class="col" data-h="95"></div><div class="y">2025</div></div>
+        <div class="bar-c"><div class="v">190k</div><div class="col" data-h="95"></div><div class="y">2026</div></div>
+      </div>
+    </div>
+    <div class="panel r d2">
+      <div class="t">Stallholders <span>on the street</span></div>
+      <div class="stall">
+        <div class="stall-row old"><span class="y">2023</span><div class="track"><div class="fill" data-w="83"></div></div><b>~150</b></div>
+        <div class="stall-row"><span class="y">2024</span><div class="track"><div class="fill" data-w="95"></div></div><b>171</b></div>
+        <div class="stall-row"><span class="y">2025</span><div class="track"><div class="fill" data-w="94"></div></div><b>169</b></div>
+        <div class="stall-row"><span class="y">2026</span><div class="track"><div class="fill" data-w="97"></div></div><b>175</b></div>
+      </div>
+      <div class="pm">
+        <img src="img/pm.jpg" alt="Prime Minister Anthony Albanese with Festa attendees">
+        <div><h3>The PM came, <em>twice.</em></h3><p>Prime Minister Anthony Albanese joined us on Norton Street in 2024 and again in 2026.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="growth-foot r d3">
+    <span><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5" /> <path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244" /> <path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05" /> </svg> 2025: stallholders' busiest Festa yet</span>
+    <span><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" /> </svg> 2026: some stalls sold out by 12:30pm</span>
+    <span><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /> </svg> festa.net.au: 16k+ new visitors every Festa season</span>
+  </div>
+</section>
+
+<!-- 8 SOCIAL -->
+<section class="slide social" id="social">
+  <div class="head">
+    <div><div class="eyebrow r">Social reach</div><h2 class="r d1">From a whisper to <em>2.1 million.</em></h2></div>
+    <p class="lead r d2">Every Festa campaign runs August to October. In 2023 it reached 68,900 people on Facebook. In 2026 it reached 2.1 million.</p>
+  </div>
+  <div class="social-stats">
+    <div class="ss r d1"><b><span class="cu" data-to="2.1" data-dec="1">0</span>M</b><div class="k">Facebook reach</div><div class="from">from 68.9k in 2023</div></div>
+    <div class="ss r d2"><b><span class="cu" data-to="720">0</span>k</b><div class="k">Instagram reach</div><div class="from">from 6.3k in 2023</div></div>
+    <div class="ss r d3"><b><span class="cu" data-to="9.3" data-dec="1">0</span>k</b><div class="k">New Facebook followers</div><div class="from">from 374 in 2023</div></div>
+  </div>
+  <div class="reels r d4">
+    <div class="reels-track" id="reels">
+      <div class="reel"><img src="img/r1.jpg" alt="Prime Minister interviewed at Festa 2026" loading="lazy"></div>
+      <div class="reel"><img src="img/tents26.jpg" alt="Festa stalls 2026" loading="lazy"></div>
+      <div class="reel"><img src="img/r3.jpg" alt="This is Festa 2026 reel" loading="lazy"></div>
+      <div class="reel"><img src="img/cooking.jpg" alt="Culinary stage" loading="lazy"></div>
+      <div class="reel"><img src="img/r4.jpg" alt="Norton St Festa 2026 reel" loading="lazy"></div>
+      <div class="reel"><img src="img/auto.jpg" alt="AutoFesta classic Italian cars" loading="lazy"></div>
+      <div class="reel"><img src="img/r5.jpg" alt="Culinary stage reel" loading="lazy"></div>
+      <div class="reel"><img src="img/r2.jpg" alt="Walking Norton Street reel" loading="lazy"></div>
+      <div class="reel"><img src="img/bunting.jpg" alt="Bunting over the 2025 crowd" loading="lazy"></div>
+      <div class="reel"><img src="img/r6.jpg" alt="Sydney FC players at Festa" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 WHAT WE DO -->
+<section class="slide wwd light" id="what-we-do">
+  <div class="head">
+    <div><div class="eyebrow r">What we do</div><h2 class="r d1">One call. <em>Everything</em> handled.</h2></div>
+    <p class="lead r d2">A street festival is a hundred moving parts and a dozen authorities. We manage every one of them, so you don't have to.</p>
+  </div>
+  <div class="svc-grid">
+    <div class="svc r d1"><span class="ico-wrap"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 18v-7" /> <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /> <path d="M14 18v-7" /> <path d="M18 18v-7" /> <path d="M3 22h18" /> <path d="M6 18v-7" /> </svg></span><div><h3>Council and permits</h3><p>Event applications, approvals and conditions, worked through with local council from day one.</p></div></div>
+    <div class="svc r d1"><span class="ico-wrap"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 13v8" /> <path d="M12 3v3" /> <path d="M2.354 10.354a1.207 1.207 0 0 1 0-1.708l2.06-2.06A2 2 0 0 1 5.828 6h12.344a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H5.828a2 2 0 0 1-1.414-.586z" /> </svg></span><div><h3>Roads and clearways</h3><p>Road closures, clearway signage, street clearing and towing with Transport for NSW.</p></div></div>
+    <div class="svc r d2"><span class="ico-wrap"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16.05 10.966a5 2.5 0 0 1-8.1 0" /> <path d="m16.923 14.049 4.48 2.04a1 1 0 0 1 .001 1.831l-8.574 3.9a2 2 0 0 1-1.66 0l-8.574-3.91a1 1 0 0 1 0-1.83l4.484-2.04" /> <path d="M16.949 14.14a5 2.5 0 1 1-9.9 0L10.063 3.5a2 2 0 0 1 3.874 0z" /> <path d="M9.194 6.57a5 2.5 0 0 0 5.61 0" /> </svg></span><div><h3>Traffic management</h3><p>Traffic plans, closures, controllers and hostile-vehicle barriers with licensed traffic services.</p></div></div>
+    <div class="svc r d2"><span class="ico-wrap"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /> </svg></span><div><h3>Power and infrastructure</h3><p>Power, tents, staging, AV, furniture, toilets and waste, coordinated across every supplier.</p></div></div>
+    <div class="svc r d3"><span class="ico-wrap"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="M9 12h6" /> <path d="M12 9v6" /> </svg></span><div><h3>Safety and emergency</h3><p>Security, NSW Police, medical and EMS, plus insurance and run-of-day risk planning.</p></div></div>
+    <div class="svc r d3"><span class="ico-wrap"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5" /> <path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244" /> <path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05" /> </svg></span><div><h3>Stallholder operations</h3><p>Bookings, site plans, bump-in and bump-out, food and liquor guidance, on-the-day support.</p></div></div>
+    <div class="svc r d4"><span class="ico-wrap"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" /> <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" /> <path d="M8 6v8" /> </svg></span><div><h3>Marketing and media</h3><p>Website, social, radio, press and letterbox drops that fill the street before the day.</p></div></div>
+    <div class="svc r d4"><span class="ico-wrap"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m11 17 2 2a1 1 0 1 0 3-3" /> <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /> <path d="m21 3 1 11h-2" /> <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" /> <path d="M3 4h8" /> </svg></span><div><h3>Sponsors and partners</h3><p>Finding, pitching and looking after sponsors, from council and government to local brands.</p></div></div>
+    <div class="svc r d5"><span class="ico-wrap"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19" /> <circle cx="18" cy="16" r="3" /> <circle cx="6" cy="19" r="3" /> </svg></span><div><h3>Programming</h3><p>Main stages, culinary demos, car shows, rides and performers that keep people coming back.</p></div></div>
+  </div>
+  <div class="proof r d5">
+    <div class="line">Proven three years in a row. <em>We know what we're doing.</em></div>
+    <div class="badges"><span>21 vendors coordinated</span><span>0 security breaches</span></div>
+  </div>
+</section>
+
+<!-- 10 PLATFORM -->
+<section class="slide" id="platform">
+  <div class="plat">
+    <div class="phone r d1">
+      <div class="glow"></div>
+      <div class="shell"><div class="screen"><img src="img/app.png" alt="Festa mobile festival guide with map, search and programme"></div></div>
+      <div class="tag">Built for Festa 2027</div>
+    </div>
+    <div>
+      <div class="eyebrow r">The Festa platform</div>
+      <h2 class="r d1" style="margin-top:1.1rem">We built our own <em>booking app.</em></h2>
+      <p class="lead r d2" style="margin-top:1.2rem">Festa used to run on web forms, spreadsheets, slide-deck site maps and hand-typed invoices. So we replaced all of it with one platform, from first enquiry to the festival guide in every visitor's pocket.</p>
+      <div class="flow">
+        <div class="step r d1"><div class="top"><span class="ico-wrap"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /> </svg></span><span class="n">01</span></div><h3>Enquire</h3><p>A simple, price-free form to register interest.</p></div>
+        <div class="step r d2"><div class="top"><span class="ico-wrap"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /> <path d="m21.854 2.147-10.94 10.939" /> </svg></span><span class="n">02</span></div><h3>Invite and apply</h3><p>Personal invites, then drag-and-drop stall builder.</p></div>
+        <div class="step r d3"><div class="top"><span class="ico-wrap"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /> </svg></span><span class="n">03</span></div><h3>Offer a spot</h3><p>Place them on the site plan, with timed holds.</p></div>
+        <div class="step r d4"><div class="top"><span class="ico-wrap"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="20" height="14" x="2" y="5" rx="2" /> <line x1="2" x2="22" y1="10" y2="10" /> <path d="M6 14h2" /> </svg></span><span class="n">04</span></div><h3>Accept and pay</h3><p>Invoices and deposits raised in Xero, automatically.</p></div>
+        <div class="step r d5"><div class="top"><span class="ico-wrap"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" /> <path d="M13 5v2" /> <path d="M13 17v2" /> <path d="M13 11v2" /> </svg></span><span class="n">05</span></div><h3>Boarding pass</h3><p>Stall number, zone, entry street and time. Works offline.</p></div>
+        <div class="step r d6"><div class="top"><span class="ico-wrap"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect x="6" y="2" width="12" height="20" rx="2" ry="2" /> <path d="M12 18h.01" /> </svg></span><span class="n">06</span></div><h3>Festival guide</h3><p>A live map, search, programme and offers for visitors.</p></div>
+      </div>
+      <div class="once r d6"><b>Change once, updates everywhere.</b><div class="chips"><span>Allocation</span><span>Map</span><span>Invoice</span><span>Listing</span><span>Pass</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 FOR YOUR FESTIVAL -->
+<section class="slide foryou sand" id="for-you">
+  <div class="head">
+    <div><div class="eyebrow r">For your festival</div><h2 class="r d1">Your event. <em>Our platform.</em></h2></div>
+    <p class="lead r d2">Everything we built for Festa adapts to your event: your branding, your site, your categories and your rules.</p>
+  </div>
+  <div class="feat-grid">
+    <div class="feat r d1"><span class="ico-wrap"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8" /> <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /> <path d="m16 19 2 2 4-4" /> </svg></span><h3>Curated applications</h3><p>Invite-only categories keep your mix right. No price-shopping, no duplicate stalls.</p></div>
+    <div class="feat r d2"><span class="ico-wrap"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /> <path d="M15 5.764v15" /> <path d="M9 3.236v15" /> </svg></span><h3>To-scale site plans</h3><p>Line diagrams with an aerial toggle, plus ready-made sheets for power and tent contractors.</p></div>
+    <div class="feat r d3"><span class="ico-wrap"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" /> </svg></span><h3>Offers that hold</h3><p>Five-business-day holds and a hard readiness cutoff, so the map is never left in limbo.</p></div>
+    <div class="feat r d4"><span class="ico-wrap"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 17V7" /> <path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8" /> <path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" /> </svg></span><h3>Invoicing built in</h3><p>Deposits, amendments, adjustment invoices and credits, synced with Xero.</p></div>
+    <div class="feat r d5"><span class="ico-wrap"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" /> <path d="M13 5v2" /> <path d="M13 17v2" /> <path d="M13 11v2" /> </svg></span><h3>Stress-free bump-in</h3><p>Visual boarding passes released 48 hours out, with email and SMS resends on tap.</p></div>
+    <div class="feat r d6"><span class="ico-wrap"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect x="6" y="2" width="12" height="20" rx="2" ry="2" /> <path d="M12 18h.01" /> </svg></span><h3>A guide visitors use</h3><p>A mobile festival guide with map, search, programme and stallholder offers.</p></div>
+  </div>
+  <div class="adapt r d6">
+    <span class="l">Made for</span>
+    <div class="chips"><span>Street festivals</span><span>Markets</span><span>Food and wine fairs</span><span>Car shows</span><span>Trade shows</span><span>Community days</span></div>
+  </div>
+</section>
+
+<!-- 12 TEAM -->
+<section class="slide team" id="team">
+  <div class="head">
+    <div><div class="eyebrow r">The team</div><h2 class="r d1">Locals who <em>get it done.</em></h2></div>
+    <p class="lead r d2">Small team, big network. We run our own businesses on these streets, so we care how the day goes for everyone on them.</p>
+  </div>
+  <div class="people">
+    <div class="person r d1"><img src="img/nigel.jpg" alt="Nigel Ng" style="object-position:center 30%"><div class="info"><div class="role">President &amp; Secretary</div><h3>Nigel Ng</h3><p>Co-owner of Audio Connection, Leichhardt. Businessman, ideas guy and tech nerd who loves working with good people to achieve good things.</p></div></div>
+    <div class="person r d2"><img src="img/adam.jpg" alt="Adam Allgaier" style="object-position:center 25%"><div class="info"><div class="role">Vice President · Event Organiser</div><h3>Adam Allgaier</h3><p>Professional copywriter and marketer, event coordinator and all-round nice guy.</p></div></div>
+    <div class="person r d3"><img src="img/andrew.jpg" alt="Andrew Wong" style="object-position:center 22%"><div class="info"><div class="role">Treasurer · AutoFesta lead</div><h3>Andrew Wong</h3><p>Technology, operations and finance background from Advance Audio, Leichhardt. Loves people and community building.</p></div></div>
+  </div>
+</section>
+
+<!-- 13 CTA -->
+<section class="slide cta zoom" id="contact">
+  <div class="bg"><img src="img/bunting.jpg" alt="Bunting over Norton Street crowds"></div>
+  <div class="copy">
+    <div>
+      <div class="eyebrow r">Let's talk</div>
+      <h2 class="r d1">Let's make your event the one people <em>talk about.</em></h2>
+      <p class="lead r d2" style="color:#d9d6cf">Festivals, markets, street parties and launches. Tell us what you're dreaming up and we'll show you how we'd run it.</p>
+      <div class="actions r d3">
+        <a class="btn primary" href="mailto:theleichhardtcollective@gmail.com?subject=Event%20management%20enquiry"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /> </svg> Start a conversation</a>
+        <a class="btn ghost" href="https://www.theleichhardtcollective.com.au" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /> </svg> Visit our site</a>
+      </div>
+      <div class="sign r d4"><img src="img/logo_white.png" alt="The Leichhardt Collective"><span>theleichhardtcollective@gmail.com<br>@theleichhardtcollective</span></div>
+    </div>
+    <div class="steps">
+      <div class="cstep r d2"><span class="n">1</span><div><h3>Tell us</h3><p>Your event, your dates, your crowd and what success looks like.</p></div></div>
+      <div class="cstep r d3"><span class="n">2</span><div><h3>We scope it</h3><p>Permits, roads, suppliers, safety and bookings, all mapped out.</p></div></div>
+      <div class="cstep r d4"><span class="n">3</span><div><h3>We deliver</h3><p>You enjoy the day. We'll be the ones in hi-vis.</p></div></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+(()=>{
+  const deck=document.getElementById('deck');
+  const slides=[...document.querySelectorAll('.slide')];
+  const prog=document.getElementById('progress'),count=document.getElementById('count');
+  const navLinks=[...document.querySelectorAll('.bar nav a')];
+  const pad=n=>String(n).padStart(2,'0');
+  let cur=0;
+  // duplicate reels for seamless marquee
+  const tr=document.getElementById('reels');tr.innerHTML+=tr.innerHTML;
+  tr.querySelectorAll('.reel:nth-child(n+11)').forEach(e=>e.setAttribute('aria-hidden','true'));
+  const countUp=el=>{
+    if(el.dataset.done)return;el.dataset.done=1;
+    const to=parseFloat(el.dataset.to),dec=+(el.dataset.dec||0),t0=performance.now(),dur=1600;
+    const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    if(reduce){el.textContent=to.toFixed(dec);return}
+    const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=(to*e).toFixed(dec);if(p<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step);
+  };
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting)return;
+      const s=e.target;s.classList.add('in');
+      s.querySelectorAll('.cu').forEach(countUp);
+      s.querySelectorAll('.col[data-h]').forEach(c=>c.style.height=c.dataset.h+'%');
+      s.querySelectorAll('.fill[data-w]').forEach(c=>c.style.width=c.dataset.w+'%');
+    });
+  },{root:deck,threshold:.22});
+  slides.forEach(s=>io.observe(s));
+  const onScroll=()=>{
+    const mid=deck.scrollTop+innerHeight*.45;
+    let i=0;slides.forEach((s,k)=>{if(s.offsetTop<=mid)i=k});
+    cur=i;
+    count.textContent=pad(i+1)+' / '+pad(slides.length);
+    prog.style.width=(deck.scrollTop/(deck.scrollHeight-innerHeight)*100)+'%';
+    const s=slides[i];
+    document.body.classList.toggle('on-light',s.classList.contains('light')||s.classList.contains('sand'));
+    const id=s.id;
+    navLinks.forEach(a=>a.classList.toggle('active',a.dataset.sec===id||(id==='social'&&a.dataset.sec==='growth')||(id==='for-you'&&a.dataset.sec==='platform')||(['listened','back','parliament'].includes(id)&&a.dataset.sec==='story')));
+  };
+  deck.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  const go=d=>{const t=slides[Math.max(0,Math.min(slides.length-1,cur+d))];t.scrollIntoView({behavior:'smooth'})};
+  document.getElementById('prev').onclick=()=>go(-1);
+  document.getElementById('next').onclick=()=>go(1);
+  addEventListener('keydown',e=>{
+    if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(1)}
+    if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(-1)}
+    if(e.key==='Home'){e.preventDefault();slides[0].scrollIntoView({behavior:'smooth'})}
+    if(e.key==='End'){e.preventDefault();slides[slides.length-1].scrollIntoView({behavior:'smooth'})}
+  });
+})();
+</script>
+</body>
+</html>
